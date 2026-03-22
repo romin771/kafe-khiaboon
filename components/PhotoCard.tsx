@@ -7,16 +7,7 @@ interface Props {
 
 export default function PhotoCard({ photo }: Readonly<Props>) {
   return (
-    <div
-      className="
-        relative flex-none snap-start
-        w-[78vw] max-w-[320px] md:w-72 lg:w-80
-        aspect-[3/4]
-        rounded-2xl overflow-hidden
-        bg-zinc-900
-        select-none
-      "
-    >
+    <div className="carousel-3d__card">
       <Image
         src={photo.image_url}
         alt={photo.title ?? 'Photo'}
