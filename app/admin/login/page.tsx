@@ -17,6 +17,13 @@ export default function LoginPage() {
     setLoading(true)
     setError(null)
 
+    const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL
+    if (ADMIN_EMAIL && email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      setError('Access denied.')
+      setLoading(false)
+      return
+    }
+
     const { error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error) {
@@ -32,6 +39,16 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen bg-black flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
+        <a
+          href="/"
+          className="inline-flex items-center gap-2 text-zinc-500 hover:text-white text-sm transition-colors mb-10"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          Back to home
+        </a>
         <h1 className="text-white text-2xl font-bold mb-2">Admin Login</h1>
         <p className="text-gray-500 text-sm mb-8">Sign in to manage your gallery.</p>
 

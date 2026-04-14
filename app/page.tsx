@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import PhotoGallery from '@/components/PhotoGallery'
+import Navbar from '@/components/Navbar'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,13 +11,12 @@ export default async function HomePage() {
     .from('photos')
     .select('*')
     .eq('is_published', true)
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true })
 
   return (
-    <main className="min-h-screen bg-black">
-      <h1 className="text-white text-4xl font-bold tracking-tight px-6 md:px-10 pt-10 pb-8">
-        Romin MVP
-      </h1>
+    <main className="min-h-screen bg-black flex flex-col relative">
+      <Navbar />
+
       <PhotoGallery photos={photos ?? []} />
     </main>
   )

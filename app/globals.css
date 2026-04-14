@@ -12,52 +12,121 @@
   }
 }
 
-/* ── 3D Carousel ── */
-.carousel-3d {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 30vmin;
-  gap: 1rem;
-  padding-block: 20vmin 10vmin;
-  padding-inline: 5vmin;
-  scroll-padding-inline: 5vmin;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  perspective: 100vmax;
-  container-type: inline-size;
-}
+/* ═══════════════════════════════════════
+   Vertical List Carousel
+   Source: chrome.dev/carousel/vertical/list/
+═══════════════════════════════════════ */
 
-.carousel-3d::-webkit-scrollbar {
-  display: none;
-}
+.carousel-stack {
+  /* sizing — responsive portrait container */
+  block-size: 55vh;
+  inline-size: min(250px, 70vw);
 
-@container (inline-size <= 640px) {
-  .carousel-3d {
-    grid-auto-columns: 70vmin;
+  @media (min-width: 640px) {
+    block-size: 62vh;
+    inline-size: min(320px, 78vw);
   }
-}
 
-.carousel-3d__slide {
+  align-self: center;
+  justify-self: center;
+  margin-inline: auto;
+
+  /* vertical snap scroll */
+  overflow-y: scroll;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  /* grid — each slide fills full height */
   display: grid;
-  transform-style: preserve-3d;
-  scroll-snap-align: center;
+  grid-auto-flow: row;
+  grid-auto-rows: 100%;
+  gap: 1rem;
+
+  /* anchor for scroll-button positioning */
+  anchor-name: --carousel-stack;
 }
 
-.carousel-3d__card {
+.carousel-stack::-webkit-scrollbar { display: none; }
+
+/* ── Scroll Buttons (↑ ↓) ── */
+.carousel-stack::scroll-button(up),
+.carousel-stack::scroll-button(down) {
+  position: absolute;
+  position-anchor: --carousel-stack;
+  position-area: right center;
+  z-index: 10;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  inline-size: 36px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 14px;
+
+  display: flex;
+  place-items: center;
+  place-content: center;
+  margin-inline-start: 10px;
+
+  transition: opacity 0.3s ease, background-color 0.2s ease;
+}
+
+.carousel-stack::scroll-button(up) {
+  content: '↑' / 'Scroll up';
+  translate: 0 -55%;
+}
+
+.carousel-stack::scroll-button(down) {
+  content: '↓' / 'Scroll down';
+  translate: 0 55%;
+}
+
+.carousel-stack::scroll-button(up):not(:disabled):is(:hover, :focus-visible),
+.carousel-stack::scroll-button(down):not(:disabled):is(:hover, :focus-visible) {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.carousel-stack::scroll-button(*):disabled {
+  opacity: 0.12;
+  cursor: not-allowed;
+}
+
+/* ── Slide — snaps to the top of the viewport ── */
+.carousel-stack__slide {
+  scroll-snap-align: start;
   position: relative;
-  aspect-ratio: 3 / 4;
-  border-radius: 1rem;
-  overflow: hidden;
-  background: #18181b;
-  transform-style: preserve-3d;
-  animation: carousel3d linear both;
-  animation-timeline: view(x);
-  animation-range: contain;
+  container-type: scroll-state;
 }
 
-@keyframes carousel3d {
-  0%   { transform: rotateY(-0.25turn) translateZ(-1vmin) scale(0.75); }
-  50%  { transform: none; }
-  100% { transform: rotateY(0.25turn) translateZ(-1vmin) scale(0.75); }
+/* ── Card — clean portrait card, no animation ── */
+.carousel-stack__card {
+  position: relative;
+  block-size: calc(100% - 44px);
+  border-radius: 1rem;
+  background: #18181b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+
+  /* subtle scale when snapped — progressive enhancement */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+@container scroll-state(snapped: block) {
+  .carousel-stack__card {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
 }

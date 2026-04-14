@@ -7,15 +7,21 @@ interface Props {
   onUploadComplete: () => void
 }
 
+function today() {
+  return new Date().toISOString().split('T')[0]
+}
+
 export default function UploadForm({ onUploadComplete }: Props) {
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState('')
+  const [city, setCity] = useState('')
+  const [photoDate, setPhotoDate] = useState(today())
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const supabase = createClient()
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!file) return
 
@@ -35,19 +41,18 @@ export default function UploadForm({ onUploadComplete }: Props) {
       return
     }
 
-    const { data: { publicUrl } } = supabase.storage
-      .from('photos')
-      .getPublicUrl(storagePath)
+    const { data: { publicUrl } } = supabase.storage.from('photos').getPublicUrl(storagePath)
 
     const { error: dbError } = await supabase.from('photos').insert({
       title: title.trim() || null,
+      city: city.trim() || null,
+      photo_date: photoDate || null,
       image_url: publicUrl,
       storage_path: storagePath,
       is_published: true,
     })
 
     if (dbError) {
-      // Clean up orphaned storage object
       await supabase.storage.from('photos').remove([storagePath])
       setError(dbError.message)
       setUploading(false)
@@ -56,19 +61,38 @@ export default function UploadForm({ onUploadComplete }: Props) {
 
     setFile(null)
     setTitle('')
+    setCity('')
+    setPhotoDate(today())
     if (fileInputRef.current) fileInputRef.current.value = ''
     setUploading(false)
     onUploadComplete()
   }
 
+  const inputCls = 'w-full bg-gray-900 text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-white/20 placeholder:text-gray-600 text-sm'
+
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
+      <div className="flex gap-3">
+        <input
+          type="text"
+          placeholder="City (optional)"
+          value={city}
+          onChange={e => setCity(e.target.value)}
+          className={inputCls + ' flex-1'}
+        />
+        <input
+          type="date"
+          value={photoDate}
+          onChange={e => setPhotoDate(e.target.value)}
+          className="bg-gray-900 text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-white/20 text-sm w-44 shrink-0 [color-scheme:dark]"
+        />
+      </div>
       <input
         type="text"
-        placeholder="Title (optional)"
+        placeholder="Title / short message (optional)"
         value={title}
         onChange={e => setTitle(e.target.value)}
-        className="w-full bg-gray-900 text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-white/20 placeholder:text-gray-600"
+        className={inputCls}
       />
       <div className="flex items-center gap-3">
         <label className="flex-1 cursor-pointer">
